@@ -1,0 +1,57 @@
+{
+  "name": "ritanya-qc",
+  "productName": "Ritanya QC",
+  "desktopName": "ritanya-qc.desktop",
+  "author": "Ritanya AI Innovation Pvt Ltd",
+  "description": "Multilingual garment quality inspection and factory tools by Ritanya AI",
+  "main": "desktop/main.mjs",
+  "version": "1.0.0",
+  "private": true,
+  "license": "SEE LICENSE IN LICENSE.md",
+  "type": "module",
+  "engines": {
+    "node": ">=22.16"
+  },
+  "scripts": {
+    "dev": "npm run build && node server/main.mjs",
+    "build": "tsc --noEmit && vite build",
+    "start": "node server/main.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "desktop:runtime": "node node_modules/electron/install.js",
+    "desktop": "npm run desktop:runtime && npm run build && electron .",
+    "desktop:package": "electron-builder --config desktop/builder.cjs --publish never",
+    "desktop:build": "npm run build && electron-builder --config desktop/builder.cjs --publish never",
+    "desktop:smoke": "node ops/desktop-smoke.mjs",
+    "desktop:linux": "npm run build && npm run desktop:package -- --linux dir --x64 --config.directories.output=desktop-release/linux && node ops/linux-package.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.2.5",
+    "@fontsource-variable/noto-sans-bengali": "^5.2.5",
+    "@fontsource-variable/noto-sans-devanagari": "^5.2.5",
+    "garment-aql-calculator": "1.0.1",
+    "garment-bundle-id": "1.0.2",
+    "garment-cmt-cost": "1.0.1",
+    "garment-dhu-calculator": "1.0.1",
+    "garment-fabric-consumption": "1.0.1",
+    "garment-line-efficiency": "1.0.1",
+    "garment-piece-rate": "1.0.2",
+    "garment-smv-calculator": "1.0.2",
+    "jsqr": "1.4.0",
+    "lucide-react": "^0.552.0",
+    "mongodb": "^7.10.1",
+    "qrcode.react": "4.2.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@electron/fuses": "2.1.3",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0",
+    "prettier": "^3.10.3",
+    "tar": "7.5.24",
+    "typescript": "^5.9.3",
+    "vite": "^7.2.2"
+  }
+}

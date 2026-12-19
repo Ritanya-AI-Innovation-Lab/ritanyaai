@@ -1,0 +1,8 @@
+Ritanya QC Enterprise
+Copyright 2026 Ritanya AI Innovation Pvt Ltd. All rights reserved.
+
+This proprietary desktop software requires a valid, signed Ritanya QC entitlement. Use is limited to the holder, duration and scope of the applicable written agreement with Ritanya AI Innovation Pvt Ltd. Internal evaluation files cover evaluation only. They do not grant commercial deployment or redistribution rights.
+
+Third-party code and fonts remain subject to their own terms. See THIRD-PARTY.txt and the Electron and Chromium license notices with this distribution. Cognex products, standards, model weights and hosted services require their own permissions or subscriptions.
+
+The application stores records locally. Back up the data before changing machines, upgrading or removing the application. Verify inspection decisions with the applicable buyer-approved plan.

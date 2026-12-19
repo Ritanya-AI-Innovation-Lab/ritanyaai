@@ -1,0 +1,95 @@
+name: Ritanya QC
+on:
+  push:
+    branches: [main, master, 'codex/**']
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Build and publish private images
+        type: boolean
+        default: false
+      deploy:
+        description: Deploy release on approved factory runner
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - name: Build services and exercise Bengali retrieval
+        run: |
+          export RQC_SERVICE_TOKEN="$(openssl rand -hex 32)"
+          docker compose config --quiet
+          docker compose up --build -d --wait
+          node ops/smoke.mjs
+      - name: Stop test services
+        if: always()
+        run: |
+          export RQC_SERVICE_TOKEN=temporary-teardown-configuration-placeholder
+          docker compose down
+  release:
+    needs: checks
+    if: github.event_name == 'workflow_dispatch' && inputs.release && github.event.repository.private && github.ref_name == github.event.repository.default_branch
+    environment: registry
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      qc: ${{ steps.push.outputs.qc }}
+      assistant: ${{ steps.push.outputs.assistant }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: push
+        run: |
+          root="ghcr.io/${GITHUB_REPOSITORY,,}"
+          for svc in qc assistant; do
+            dir=.
+            if [ "$svc" = assistant ]; then dir=assistant; fi
+            image="$root-$svc:$GITHUB_SHA"
+            docker build -t "$image" "$dir"
+            docker push "$image"
+            echo "$svc=$(docker inspect --format='{{index .RepoDigests 0}}' "$image")" >> "$GITHUB_OUTPUT"
+          done
+  deploy:
+    needs: release
+    if: inputs.deploy && github.event.repository.private
+    runs-on: [self-hosted, linux, ritanya-qc]
+    environment: factory
+    timeout-minutes: 12
+    concurrency: factory-release
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Roll out approved images
+        env:
+          RQC_IMAGE: ${{ needs.release.outputs.qc }}
+          RQC_ASSISTANT_IMAGE: ${{ needs.release.outputs.assistant }}
+        run: |
+          test -n "$RQC_IMAGE" && test -n "$RQC_ASSISTANT_IMAGE"
+          compose=(docker compose --env-file /etc/ritanya/deploy.env -f compose.yaml -f compose.enterprise.yaml)
+          "${compose[@]}" config --quiet
+          "${compose[@]}" pull qc assistant
+          "${compose[@]}" up --no-build --detach --wait --wait-timeout 120 qc assistant

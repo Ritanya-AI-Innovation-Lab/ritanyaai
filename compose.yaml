@@ -1,0 +1,40 @@
+name: ritanya-qc
+services:
+  qc:
+    image: ${RQC_IMAGE:-ritanya-qc:local}
+    build: .
+    init: true
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${RQC_PORT:-4182}:4181"
+    volumes:
+      - records:/var/lib/ritanya
+    environment:
+      RQC_ASSISTANT_URL: http://assistant:8080
+      RQC_SERVICE_TOKEN: ${RQC_SERVICE_TOKEN:?Set a random 32+ character service token}
+      RQC_CAMERA_HOST: ${RQC_CAMERA_HOST:-}
+      RQC_CAMERA_PORT: ${RQC_CAMERA_PORT:-3000}
+      RQC_CAMERA_SITE: ${RQC_CAMERA_SITE:-dhaka}
+      RQC_CONTAINER_PORT: ${RQC_PORT:-4182}
+    depends_on:
+      - assistant
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+  assistant:
+    image: ${RQC_ASSISTANT_IMAGE:-ritanya-qc-assistant:local}
+    build: ./assistant
+    restart: unless-stopped
+    environment:
+      RQC_SERVICE_TOKEN: ${RQC_SERVICE_TOKEN:?Set a random 32+ character service token}
+      OLLAMA_URL: ${OLLAMA_URL:-http://ollama:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-}
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+  ollama:
+    profiles: [ai]
+    image: ollama/ollama:latest
+    volumes: [models:/root/.ollama]
+    restart: unless-stopped
+volumes:
+  records:
+  models:

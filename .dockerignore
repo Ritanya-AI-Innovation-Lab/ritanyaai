@@ -1,0 +1,9 @@
+*
+!package*.json
+!index.html
+!tsconfig.json
+!THIRD-PARTY.txt
+!src/**
+!server/**
+!public/*.webp
+!public/*.svg

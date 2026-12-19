@@ -1,0 +1,62 @@
+name: Ritanya QC desktop installers
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  desktop:
+    if: github.event.repository.private && github.ref_name == github.event.repository.default_branch
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: --win nsis --x64
+            artifact: windows-x64
+            extension: exe
+          - os: macos-latest
+            target: --mac dmg --universal
+            artifact: mac-universal
+            extension: dmg
+          - os: ubuntu-22.04
+            target: --linux AppImage --x64
+            artifact: linux-x64
+            extension: AppImage
+    runs-on: ${{ matrix.os }}
+    environment: desktop-release
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - name: Package native installer
+        run: npm run desktop:package -- ${{ matrix.target }}
+        env:
+          CSC_LINK: ${{ runner.os == 'macOS' && secrets.MAC_CSC_LINK || '' }}
+          CSC_KEY_PASSWORD: ${{ runner.os == 'macOS' && secrets.MAC_CSC_KEY_PASSWORD || '' }}
+          APPLE_ID: ${{ runner.os == 'macOS' && secrets.APPLE_ID || '' }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ runner.os == 'macOS' && secrets.APPLE_APP_SPECIFIC_PASSWORD || '' }}
+          APPLE_TEAM_ID: ${{ runner.os == 'macOS' && secrets.APPLE_TEAM_ID || '' }}
+          WIN_CSC_LINK: ${{ runner.os == 'Windows' && secrets.WIN_CSC_LINK || '' }}
+          WIN_CSC_KEY_PASSWORD: ${{ runner.os == 'Windows' && secrets.WIN_CSC_KEY_PASSWORD || '' }}
+      - if: runner.os == 'Windows'
+        run: npm run desktop:smoke -- "desktop-release/win-unpacked/Ritanya QC.exe"
+      - if: runner.os == 'macOS'
+        run: npm run desktop:smoke -- "desktop-release/mac-universal/Ritanya QC.app/Contents/MacOS/Ritanya QC"
+      - if: runner.os == 'Linux'
+        run: xvfb-run -a npm run desktop:smoke -- desktop-release/linux-unpacked/ritanya-qc
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ritanya-qc-${{ matrix.artifact }}
+          path: desktop-release/*.${{ matrix.extension }}
+          if-no-files-found: error
+          retention-days: 14

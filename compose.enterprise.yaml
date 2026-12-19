@@ -1,0 +1,26 @@
+services:
+  qc:
+    volumes:
+      - ${RQC_CONFIG_DIR:?Set a private absolute config directory}:/run/ritanya:ro
+    env_file:
+      - ${RQC_CONFIG_DIR}/server.env
+    environment:
+      RQC_MODE: enterprise
+      RQC_USERS: /run/ritanya/users.json
+      RQC_LICENSE: /run/ritanya/customer.lic
+      RQC_PUBLIC_KEY: /run/ritanya/public.pem
+      RQC_SITE_1: ${RQC_SITE_1:-Plant 01}
+      RQC_SITE_2: ${RQC_SITE_2:-Plant 02}
+      RQC_EXTERNAL_HOST: ${RQC_EXTERNAL_HOST:-}
+  tunnel:
+    profiles: [tunnel]
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run --token-file /run/secrets/tunnel_token
+    secrets: [tunnel_token]
+    depends_on:
+      qc:
+        condition: service_healthy
+secrets:
+  tunnel_token:
+    file: ${RQC_TUNNEL_TOKEN_PATH:-/etc/ritanya/tunnel.token}

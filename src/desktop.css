@@ -1,0 +1,93 @@
+.activation {
+  display: grid;
+  grid-template-columns: minmax(310px, 46%) 1fr;
+  min-height: 100dvh;
+}
+.activation-photo {
+  background:
+    linear-gradient(180deg, #061526ab, transparent 42%, #071629d9),
+    url('/ritanya-vision.webp') 70% center / cover;
+  color: white;
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  justify-content: flex-end;
+  padding: clamp(30px, 4vw, 74px);
+}
+.activation-photo img {
+  margin-bottom: auto;
+  width: min(75%, 214px);
+}
+.activation-photo b {
+  font-size: clamp(28px, 3.5vw, 60px);
+  letter-spacing: -0.04em;
+}
+.activation-photo span {
+  color: #b9d5e2;
+}
+.activation section {
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  padding: 35px clamp(25px, 5vw, 70px);
+}
+.activation section > .stack {
+  width: min(430px, 100%);
+}
+.activation .edition,
+.desktop-language {
+  display: flex;
+  gap: 7px;
+  flex-direction: row;
+  align-items: center;
+  font-weight: 600;
+}
+.activation .edition {
+  color: var(--deep);
+}
+.desktop-language {
+  align-self: flex-end;
+  padding: 6px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+}
+.desktop-language select {
+  background: transparent;
+  border: none;
+  color: inherit;
+}
+.desktop-language option {
+  background: var(--panel, white);
+}
+.activation h1 {
+  margin-top: 12px;
+}
+.desktop-license {
+  gap: 14px;
+}
+.desktop-license .btn {
+  white-space: normal;
+  min-height: 46px;
+}
+@media (max-width: 760px) {
+  .activation {
+    grid-template-columns: 1fr;
+  }
+  .activation-photo {
+    height: 140px;
+    position: static;
+    padding: 25px;
+  }
+  .activation-photo img {
+    width: 145px;
+  }
+  .activation-photo b {
+    font-size: 19px;
+  }
+  .activation-photo span {
+    display: none;
+  }
+}
